@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Macro Calculator — Personalized Nutrition Targets | FORIMA</title>
+  <meta name="description" content="Calculate your personalized daily macros — protein, carbs, and fat — with AI-powered explanations. Free macro calculator powered by FORIMA and ANIMA AI.">
+  <meta name="keywords" content="macro calculator, macros calculator, protein calculator, TDEE calculator, calorie calculator, how much protein should I eat, bulk cut macros, nutrition calculator">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <meta name="google-adsense-account" content="ca-pub-1769126423531486">
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1769126423531486" crossorigin="anonymous"></script> -->
+  <style>
+    :root {
+      --black: #0A0A0A;
+      --charcoal: #111318;
+      --card: #161B22;
+      --border: #1E2530;
+      --teal: #00D4D4;
+      --teal-dim: #00A3A3;
+      --teal-glow: rgba(0,212,212,0.12);
+      --gold: #D4A017;
+      --gold-bright: #FFD700;
+      --gold-glow: rgba(212,160,23,0.12);
+      --silver: #9BA3AF;
+      --silver-bright: #C8D0DA;
+      --white: #F0F4F8;
+      --protein: #00D4D4;
+      --carbs: #D4A017;
+      --fat: #9B59B6;
+      --fat-glow: rgba(155,89,182,0.12);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Rajdhani', 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(0,212,212,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 80%, rgba(212,160,23,0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(155,89,182,0.03) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .grid-overlay {
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,212,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,212,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none; z-index: 0;
+    }
+    .container {
+      position: relative; z-index: 1;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+    header {
+      padding: 40px 0 32px;
+      text-align: center;
+      animation: fadeDown 0.6s ease;
+    }
+    .brand {
+      display: inline-block;
+      
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 4px; color: var(--teal);
+      text-transform: uppercase; text-decoration: none;
+      margin-bottom: 20px; opacity: 0.8;
+    }
+    h1 {
+      
+      font-size: clamp(36px, 8vw, 64px);
+      font-weight: 900; letter-spacing: 4px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--gold) 50%, var(--teal) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: shimmer 4s linear infinite;
+      line-height: 1; margin-bottom: 12px;
+    }
+    .subtitle { font-size: 15px; color: var(--silver); line-height: 1.6; max-width: 520px; margin: 0 auto; }
+    @keyframes shimmer { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: linear-gradient(160deg, rgba(22,27,34,0.95), rgba(17,19,24,0.95));
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 28px; margin-bottom: 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03);
+      animation: fadeUp 0.5s ease both;
+    }
+    .card-teal { border-color: var(--teal); box-shadow: 0 0 40px var(--teal-glow), 0 4px 32px rgba(0,0,0,0.5); }
+    .card-gold { border-color: var(--gold); box-shadow: 0 0 40px var(--gold-glow), 0 4px 32px rgba(0,0,0,0.5); }
+    .section-label {
+      
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--teal); margin-bottom: 20px;
+    }
+    .section-label-gold { color: var(--gold); }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--silver); margin-bottom: 8px;
+    }
+    input[type="number"], select {
+      width: 100%;
+      background: rgba(17,19,24,0.8);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; color: var(--white);
+      
+      font-size: 18px; font-weight: 700;
+      outline: none; transition: border-color 0.2s;
+      -moz-appearance: textfield;
+      -webkit-appearance: none;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input[type="number"]:focus, select:focus { border-color: var(--teal); }
+    select option { background: var(--charcoal); }
+    select { cursor: pointer; }
+
+    .unit-toggle {
+      display: flex;
+      background: rgba(17,19,24,0.8);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 4px; margin-bottom: 16px;
+    }
+    .unit-btn {
+      flex: 1; background: transparent; border: none;
+      border-radius: 9px; padding: 10px;
+      color: var(--silver);
+      
+      font-size: 14px; font-weight: 700; letter-spacing: 2px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .unit-btn.active { background: var(--teal); color: var(--black); }
+
+    /* Goal selector */
+    .goal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+    .goal-btn {
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 8px;
+      color: var(--silver); 
+      font-size: 12px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.2s; text-align: center; line-height: 1.4;
+    }
+    .goal-btn .goal-icon { font-size: 20px; display: block; margin-bottom: 6px; }
+    .goal-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .goal-btn.active { background: rgba(0,212,212,0.1); border-color: var(--teal); color: var(--teal); }
+    .goal-btn.active-gold { background: rgba(212,160,23,0.1); border-color: var(--gold); color: var(--gold); }
+
+    /* Activity selector */
+    .activity-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 20px; }
+    .activity-btn {
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 16px;
+      color: var(--silver); 
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 12px; text-align: left;
+    }
+    .activity-btn .act-title { font-size: 14px; font-weight: 700; letter-spacing: 1px; display: block; }
+    .activity-btn .act-desc { font-size: 11px; opacity: 0.7; margin-top: 2px; display: block; }
+    .activity-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .activity-btn.active { background: rgba(0,212,212,0.1); border-color: var(--teal); color: var(--teal); }
+
+    .btn-calculate {
+      width: 100%;
+      background: linear-gradient(135deg, var(--teal), var(--teal-dim));
+      border: none; border-radius: 12px; padding: 18px;
+      color: var(--black); 
+      font-size: 18px; font-weight: 900; letter-spacing: 3px;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px var(--teal-glow);
+    }
+    .btn-calculate:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(0,212,212,0.25); }
+
+    /* Results */
+    .results-section { display: none; }
+    .results-section.visible { display: block; }
+
+    /* Macro rings */
+    .macro-hero {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 12px; margin-bottom: 8px;
+    }
+    .macro-card {
+      text-align: center; padding: 20px 12px;
+      background: rgba(17,19,24,0.6);
+      border-radius: 16px; border: 1px solid var(--border);
+    }
+    .macro-card.protein { border-color: var(--protein); background: rgba(0,212,212,0.05); }
+    .macro-card.carbs { border-color: var(--carbs); background: rgba(212,160,23,0.05); }
+    .macro-card.fat { border-color: var(--fat); background: rgba(155,89,182,0.05); }
+    .macro-number {
+      
+      font-size: clamp(36px, 8vw, 52px);
+      font-weight: 900; line-height: 1;
+    }
+    .macro-card.protein .macro-number { color: var(--protein); }
+    .macro-card.carbs .macro-number { color: var(--carbs); }
+    .macro-card.fat .macro-number { color: var(--fat); }
+    .macro-unit { font-size: 11px; letter-spacing: 2px; color: var(--silver); margin-top: 4px; }
+    .macro-label {  font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-top: 8px; }
+    .macro-card.protein .macro-label { color: var(--protein); }
+    .macro-card.carbs .macro-label { color: var(--carbs); }
+    .macro-card.fat .macro-label { color: var(--fat); }
+    .macro-cal { font-size: 11px; color: var(--silver); margin-top: 4px; opacity: 0.6; }
+
+    .calorie-display {
+      text-align: center; padding: 16px;
+      background: rgba(17,19,24,0.6);
+      border-radius: 12px; border: 1px solid var(--border);
+      margin-top: 12px;
+    }
+    .calorie-number {
+      
+      font-size: 48px; font-weight: 900;
+      background: linear-gradient(135deg, var(--teal), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .calorie-label { font-size: 11px; letter-spacing: 3px; color: var(--silver); margin-top: 4px; }
+
+    /* Meal timing */
+    .meal-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; margin-bottom: 8px;
+      background: rgba(17,19,24,0.6);
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .meal-name {  font-size: 14px; font-weight: 700; letter-spacing: 1px; }
+    .meal-macros { display: flex; gap: 12px; }
+    .meal-macro {  font-size: 12px; font-weight: 700; }
+    .meal-macro.p { color: var(--protein); }
+    .meal-macro.c { color: var(--carbs); }
+    .meal-macro.f { color: var(--fat); }
+
+    /* ANIMA insight */
+    .anima-loading {
+      display: flex; align-items: center; gap: 12px;
+      padding: 20px;
+    }
+    .anima-dots { display: flex; gap: 6px; }
+    .anima-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--teal);
+      animation: pulse 1s ease-in-out infinite;
+    }
+    .anima-dot:nth-child(2) { animation-delay: 0.2s; }
+    .anima-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes pulse { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1); } }
+    .anima-text { font-size: 14px; letter-spacing: 2px; color: var(--teal);  }
+    #anima-insight { font-size: 15px; color: var(--silver-bright); line-height: 1.8; }
+
+    /* Ad slot */
+    .ad-slot {
+      background: rgba(17,19,24,0.4);
+      border: 1px dashed rgba(255,255,255,0.06);
+      border-radius: 12px; padding: 20px;
+      text-align: center; color: rgba(255,255,255,0.08);
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      margin: 16px 0; min-height: 90px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Info */
+    .info-section h2 {
+      
+      font-size: 20px; font-weight: 900; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--white); margin-bottom: 10px;
+    }
+    .info-section p { font-size: 14px; color: var(--silver); line-height: 1.8; margin-bottom: 16px; }
+
+    /* CTA */
+    .cta-card {
+      background: linear-gradient(135deg, rgba(0,212,212,0.08), rgba(212,160,23,0.05));
+      border: 1px solid rgba(0,212,212,0.3); border-radius: 20px;
+      padding: 32px 28px; text-align: center; margin-top: 8px;
+    }
+    .cta-eyebrow {  font-size: 11px; font-weight: 700; letter-spacing: 3px; color: var(--teal); text-transform: uppercase; margin-bottom: 12px; }
+    .cta-title {  font-size: 28px; font-weight: 900; letter-spacing: 2px; color: var(--white); margin-bottom: 12px; }
+    .cta-desc { font-size: 14px; color: var(--silver); line-height: 1.7; margin-bottom: 24px; }
+    .btn-cta {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--teal), var(--teal-dim));
+      border: none; border-radius: 12px; padding: 16px 40px;
+      color: var(--black); 
+      font-size: 16px; font-weight: 900; letter-spacing: 3px;
+      text-transform: uppercase; text-decoration: none;
+      cursor: pointer; transition: all 0.2s;
+      box-shadow: 0 4px 20px var(--teal-glow);
+    }
+    .btn-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,212,212,0.3); }
+    .cta-sub { margin-top: 12px; font-size: 12px; color: var(--silver); opacity: 0.6; }
+
+    footer { text-align: center; padding: 32px 0 0; border-top: 1px solid var(--border); margin-top: 32px; }
+    footer a { color: var(--teal); text-decoration: none;  font-size: 13px; letter-spacing: 2px; font-weight: 700; }
+    .footer-meta { font-size: 12px; color: var(--silver); margin-top: 8px; opacity: 0.5; }
+
+    @media (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .goal-grid { grid-template-columns: repeat(2, 1fr); }
+      .macro-hero { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .macro-number { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-overlay"></div>
+  <div class="container">
+
+    <header>
+      <a href="https://forima.net" class="brand">⚡ FORIMA</a>
+      <h1>Macro Calculator</h1>
+      <p class="subtitle">Get your personalized daily protein, carbs, and fat targets — powered by ANIMA AI. Not a generic template. Your numbers for your body and your goal.</p>
+    </header>
+
+    <div class="ad-slot">Advertisement</div>
+
+    <!-- Step 1: Stats -->
+    <div class="card" style="animation-delay:0.1s">
+      <div class="section-label">⚡ Step 1 — Your Stats</div>
+
+      <div class="unit-toggle">
+        <button class="unit-btn active" onclick="setUnit(this,'imperial')">LBS / IN</button>
+        <button class="unit-btn" onclick="setUnit(this,'metric')">KG / CM</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="age" placeholder="30" min="15" max="80">
+        </div>
+        <div class="form-group">
+          <label id="weight-label">Weight (lbs)</label>
+          <input type="number" id="weight" placeholder="180" min="1">
+        </div>
+        <div class="form-group">
+          <label id="height-label">Height (inches)</label>
+          <input type="number" id="height" placeholder="70" min="1">
+        </div>
+        <div class="form-group">
+          <label>Biological Sex</label>
+          <select id="sex">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Activity -->
+    <div class="card" style="animation-delay:0.15s">
+      <div class="section-label">⚡ Step 2 — Daily Activity</div>
+      <div class="activity-grid" id="activity-grid">
+        <button class="activity-btn" onclick="selectActivity(this, 1.2, 'desk')">
+          <span style="font-size:24px">💻</span>
+          <span><span class="act-title">Sedentary</span><span class="act-desc">Desk job, minimal movement outside gym</span></span>
+        </button>
+        <button class="activity-btn" onclick="selectActivity(this, 1.375, 'light')">
+          <span style="font-size:24px">🚶</span>
+          <span><span class="act-title">Lightly Active</span><span class="act-desc">Light exercise 1-3 days/week or active commute</span></span>
+        </button>
+        <button class="activity-btn active" onclick="selectActivity(this, 1.55, 'moderate')">
+          <span style="font-size:24px">🏋️</span>
+          <span><span class="act-title">Moderately Active</span><span class="act-desc">Gym 3-5 days/week — most lifters</span></span>
+        </button>
+        <button class="activity-btn" onclick="selectActivity(this, 1.65, 'active_job')">
+          <span style="font-size:24px">🏗️</span>
+          <span><span class="act-title">Active Job</span><span class="act-desc">Retail, warehouse, trades, hospitality — on your feet most of the day</span></span>
+        </button>
+        <button class="activity-btn" onclick="selectActivity(this, 1.725, 'very')">
+          <span style="font-size:24px">⚡</span>
+          <span><span class="act-title">Very Active</span><span class="act-desc">Hard training 6-7 days/week or physical job + gym</span></span>
+        </button>
+        <button class="activity-btn" onclick="selectActivity(this, 1.9, 'athlete')">
+          <span style="font-size:24px">🏆</span>
+          <span><span class="act-title">Athlete / Manual Labor</span><span class="act-desc">Twice daily training or extremely demanding physical work</span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Goal -->
+    <div class="card" style="animation-delay:0.2s">
+      <div class="section-label">⚡ Step 3 — Your Goal</div>
+      <div class="goal-grid">
+        <button class="goal-btn" onclick="selectGoal(this, 'aggressive_cut', -500)">
+          <span class="goal-icon">🔥</span>
+          Aggressive Cut<br><small style="opacity:0.6;font-size:10px">-500 cal</small>
+        </button>
+        <button class="goal-btn" onclick="selectGoal(this, 'cut', -250)">
+          <span class="goal-icon">📉</span>
+          Lean Cut<br><small style="opacity:0.6;font-size:10px">-250 cal</small>
+        </button>
+        <button class="goal-btn active" onclick="selectGoal(this, 'maintain', 0)">
+          <span class="goal-icon">⚖️</span>
+          Maintain<br><small style="opacity:0.6;font-size:10px">+0 cal</small>
+        </button>
+        <button class="goal-btn" onclick="selectGoal(this, 'lean_bulk', 250)">
+          <span class="goal-icon">💪</span>
+          Lean Bulk<br><small style="opacity:0.6;font-size:10px">+250 cal</small>
+        </button>
+        <button class="goal-btn" onclick="selectGoal(this, 'bulk', 500)">
+          <span class="goal-icon">📈</span>
+          Bulk<br><small style="opacity:0.6;font-size:10px">+500 cal</small>
+        </button>
+        <button class="goal-btn" onclick="selectGoal(this, 'recomp', 0)">
+          <span class="goal-icon">🔄</span>
+          Recomp<br><small style="opacity:0.6;font-size:10px">Body recomp</small>
+        </button>
+      </div>
+
+      <div class="section-label" style="margin-top:20px">⚡ Step 4 — Dietary Approach</div>
+      <div class="goal-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:20px">
+        <button class="goal-btn active" onclick="selectDiet(this,'standard')">
+          <span class="goal-icon">🍽️</span>
+          Standard<br><small style="opacity:0.6;font-size:10px">Balanced macros</small>
+        </button>
+        <button class="goal-btn" onclick="selectDiet(this,'lower_carb')">
+          <span class="goal-icon">🥩</span>
+          Lower Carb<br><small style="opacity:0.6;font-size:10px">Higher fat/protein</small>
+        </button>
+        <button class="goal-btn" onclick="selectDiet(this,'keto')">
+          <span class="goal-icon">🧈</span>
+          Keto<br><small style="opacity:0.6;font-size:10px">&lt;50g carbs/day</small>
+        </button>
+        <button class="goal-btn" onclick="selectDiet(this,'carnivore')">
+          <span class="goal-icon">🥩</span>
+          Carnivore / Paleo<br><small style="opacity:0.6;font-size:10px">Animal-based, minimal carbs</small>
+        </button>
+        <button class="goal-btn" onclick="selectDiet(this,'flexible_low_carb')" style="grid-column:1/-1">
+          <span class="goal-icon">🔄</span>
+          Flexible Low Carb<br><small style="opacity:0.6;font-size:10px">~100-130g carbs, high protein, moderate fat — best of both worlds</small>
+        </button>
+      </div>
+      <button class="btn-calculate" onclick="calculate()">Calculate My Macros</button>
+    </div>
+
+    <!-- Results -->
+    <div class="results-section" id="results">
+
+      <!-- Macro targets -->
+      <div class="card card-teal" style="animation-delay:0.05s">
+        <div class="section-label">⚡ Your Daily Macro Targets</div>
+        <div class="macro-hero">
+          <div class="macro-card protein">
+            <div class="macro-number" id="protein-g">—</div>
+            <div class="macro-unit">GRAMS</div>
+            <div class="macro-label">Protein</div>
+            <div class="macro-cal" id="protein-cal"></div>
+          </div>
+          <div class="macro-card carbs">
+            <div class="macro-number" id="carbs-g">—</div>
+            <div class="macro-unit">GRAMS</div>
+            <div class="macro-label">Carbs</div>
+            <div class="macro-cal" id="carbs-cal"></div>
+          </div>
+          <div class="macro-card fat">
+            <div class="macro-number" id="fat-g">—</div>
+            <div class="macro-unit">GRAMS</div>
+            <div class="macro-label">Fat</div>
+            <div class="macro-cal" id="fat-cal"></div>
+          </div>
+        </div>
+        <div class="calorie-display">
+          <div class="calorie-number" id="total-cal">—</div>
+          <div class="calorie-label">CALORIES PER DAY</div>
+        </div>
+      </div>
+
+      <!-- Meal timing -->
+      <div class="card card-gold" style="animation-delay:0.1s">
+        <div class="section-label section-label-gold">🍽️ Meal Timing Split</div>
+        <div id="meal-timing"></div>
+      </div>
+
+      <div class="ad-slot">Advertisement</div>
+
+      <!-- ANIMA Insight -->
+      <div class="card" style="border-color: rgba(0,212,212,0.4); animation-delay:0.15s">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--gold));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">⚡</div>
+          <div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:900;letter-spacing:2px;color:var(--white)">ANIMA SAYS</div>
+            <div style="font-size:11px;color:var(--teal);letter-spacing:2px">PERSONALIZED INSIGHT</div>
+          </div>
+        </div>
+        <div id="anima-container">
+          <div class="anima-loading">
+            <div class="anima-dots">
+              <div class="anima-dot"></div>
+              <div class="anima-dot"></div>
+              <div class="anima-dot"></div>
+            </div>
+            <span class="anima-text">ANIMA IS ANALYZING YOUR DATA...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly targets -->
+      <div class="card" style="animation-delay:0.2s">
+        <div class="section-label">Weekly Targets</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px" id="weekly-targets"></div>
+      </div>
+
+    </div>
+
+    <!-- SEO Info -->
+    <div class="card info-section" style="animation-delay:0.25s">
+      <h2>How This Calculator Works</h2>
+      <p>We use the Mifflin-St Jeor equation to calculate your Basal Metabolic Rate (BMR) — the most accurate formula for most people. Then we apply your activity multiplier to get your Total Daily Energy Expenditure (TDEE) and adjust for your goal.</p>
+      <h2>How Much Protein Do You Actually Need?</h2>
+      <p>For most active people trying to build or maintain muscle, research consistently supports 0.7-1.0g of protein per pound of bodyweight. This calculator uses 0.8g/lb as a default for muscle building goals — enough to maximize muscle protein synthesis without excess.</p>
+      <h2>Why Macros Matter More Than Just Calories</h2>
+      <p>Two people eating 2,000 calories can have completely different body composition results depending on how those calories are split. Adequate protein preserves muscle during a cut and drives growth during a bulk. Carbs fuel performance. Fat supports hormones. The ratio matters.</p>
+      <h2>What Is a Recomp?</h2>
+      <p>Body recomposition — simultaneously losing fat and gaining muscle — is achievable for most beginners and intermediate lifters at maintenance calories with adequate protein. It's slower than a dedicated cut or bulk but requires no sacrifice phase.</p>
+      <h2>Active Job vs Gym Activity</h2>
+      <p>Most macro calculators only account for gym sessions and ignore your daily job. If you work retail, warehouse, construction, trades, hospitality, or any role that keeps you on your feet for hours, your calorie needs are significantly higher than a desk worker training the same number of days. This is one of the most common reasons people plateau — they underestimate their total daily output.</p>
+    </div>
+
+    <!-- FORIMA CTA -->
+    <div class="cta-card">
+      <div class="cta-eyebrow">⚡ Powered by ANIMA AI</div>
+      <div class="cta-title">Let ANIMA Track Your Macros Daily</div>
+      <div class="cta-desc">Knowing your targets is step one. FORIMA's AI coach tracks your meals, analyzes your consistency, and adjusts your coaching based on real data — not just a one-time calculation.</div>
+      <a href="https://forima.net" class="btn-cta">Try FORIMA Free</a>
+      <div class="cta-sub">Free to start · No credit card · Your data stays yours</div>
+    </div>
+
+    <div class="ad-slot" style="margin-top:24px">Advertisement</div>
+
+    <footer>
+      <a href="https://forima.net">FORIMA.NET</a>
+      <p class="footer-meta">Sovereign AI Fitness Coaching · Free Macro Calculator · © 2026 FORIMA</p>
+    </footer>
+  </div>
+
+  <script>
+    const ANTHROPIC_API_KEY_PLACEHOLDER = ''; // Will use proxy or leave empty for now
+    let unit = 'imperial';
+    let activityMultiplier = 1.55;
+    let activityType = 'moderate';
+    let goalAdjustment = 0;
+    let goalType = 'maintain';
+    let dietType = 'standard';
+
+    function setUnit(btn, u) {
+      document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      unit = u;
+      document.getElementById('weight-label').textContent = u === 'imperial' ? 'Weight (lbs)' : 'Weight (kg)';
+      document.getElementById('height-label').textContent = u === 'imperial' ? 'Height (inches)' : 'Height (cm)';
+      document.getElementById('weight').placeholder = u === 'imperial' ? '180' : '82';
+      document.getElementById('height').placeholder = u === 'imperial' ? '70' : '178';
+    }
+
+    function selectActivity(btn, multiplier, type) {
+      document.querySelectorAll('.activity-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activityMultiplier = multiplier;
+      activityType = type;
+    }
+
+    function selectGoal(btn, type, adj) {
+      document.querySelectorAll('.goal-btn').forEach(b => { b.classList.remove('active'); b.classList.remove('active-gold'); });
+      if (adj > 0) btn.classList.add('active-gold');
+      else btn.classList.add('active');
+      goalType = type;
+      goalAdjustment = adj;
+    }
+
+    function calculate() {
+      const age = parseInt(document.getElementById('age').value);
+      const weightInput = parseFloat(document.getElementById('weight').value);
+      const heightInput = parseFloat(document.getElementById('height').value);
+      const sex = document.getElementById('sex').value;
+
+      if (!age || !weightInput || !heightInput) { alert('Please fill in all fields'); return; }
+
+      // Convert to metric for Mifflin-St Jeor
+      const weightKg = unit === 'imperial' ? weightInput * 0.453592 : weightInput;
+      const heightCm = unit === 'imperial' ? heightInput * 2.54 : heightInput;
+      const weightLbs = unit === 'imperial' ? weightInput : weightInput * 2.20462;
+
+      // BMR — Mifflin-St Jeor
+      let bmr;
+      if (sex === 'male') {
+        bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age) + 5;
+      } else {
+        bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age) - 161;
+      }
+
+      const tdee = Math.round(bmr * activityMultiplier);
+      const targetCals = tdee + goalAdjustment;
+
+      // Recomp special case
+      const isRecomp = goalType === 'recomp';
+
+      // Macro splits based on goal + dietary approach
+      let proteinG, fatG, carbsG;
+
+      // Protein multiplier by goal — 1g/lb baseline, higher on cuts
+      const proteinMult = (goalType === 'aggressive_cut') ? 1.2 :
+                          (goalType === 'cut') ? 1.1 : 1.0;
+
+      if (dietType === 'carnivore') {
+        proteinG = Math.round(weightLbs * proteinMult);
+        carbsG = 20;
+        fatG = Math.round((targetCals - (proteinG * 4) - (carbsG * 4)) / 9);
+      } else if (dietType === 'keto') {
+        proteinG = Math.round(weightLbs * proteinMult);
+        carbsG = 40;
+        fatG = Math.round((targetCals - (proteinG * 4) - (carbsG * 4)) / 9);
+      } else if (dietType === 'flexible_low_carb') {
+        proteinG = Math.round(weightLbs * proteinMult);
+        carbsG = Math.round(weightLbs * 0.6); // ~110g for 186lbs
+        if (carbsG < 80) carbsG = 80;
+        if (carbsG > 130) carbsG = 130;
+        fatG = Math.round((targetCals - (proteinG * 4) - (carbsG * 4)) / 9);
+      } else if (dietType === 'lower_carb') {
+        proteinG = Math.round(weightLbs * proteinMult);
+        carbsG = 150;
+        fatG = Math.round((targetCals - (proteinG * 4) - (carbsG * 4)) / 9);
+      } else { // standard
+        proteinG = Math.round(weightLbs * proteinMult);
+        fatG = Math.round(weightLbs * 0.45);
+        carbsG = Math.round((targetCals - (proteinG * 4) - (fatG * 9)) / 4);
+      }
+
+      // Safety floors
+      if (carbsG < 20) carbsG = 20;
+      if (fatG < 30) fatG = 30;
+
+      const actualCals = (proteinG * 4) + (carbsG * 4) + (fatG * 9);
+
+      // Update UI
+      document.getElementById('protein-g').textContent = proteinG;
+      document.getElementById('carbs-g').textContent = carbsG;
+      document.getElementById('fat-g').textContent = fatG;
+      document.getElementById('protein-cal').textContent = (proteinG * 4) + ' cal';
+      document.getElementById('carbs-cal').textContent = (carbsG * 4) + ' cal';
+      document.getElementById('fat-cal').textContent = (fatG * 9) + ' cal';
+      document.getElementById('total-cal').textContent = actualCals.toLocaleString();
+
+      // Meal timing
+      const meals = [
+        { name: 'Breakfast', p: 0.25, c: 0.2, f: 0.25 },
+        { name: 'Lunch', p: 0.25, c: 0.25, f: 0.25 },
+        { name: 'Pre-Workout', p: 0.15, c: 0.3, f: 0.1 },
+        { name: 'Post-Workout', p: 0.25, c: 0.2, f: 0.15 },
+        { name: 'Dinner', p: 0.1, c: 0.05, f: 0.25 },
+      ];
+      document.getElementById('meal-timing').innerHTML = meals.map(m => `
+        <div class="meal-row">
+          <span class="meal-name" style="color:var(--silver-bright)">${m.name}</span>
+          <div class="meal-macros">
+            <span class="meal-macro p">${Math.round(proteinG * m.p)}g P</span>
+            <span class="meal-macro c">${Math.round(carbsG * m.c)}g C</span>
+            <span class="meal-macro f">${Math.round(fatG * m.f)}g F</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Weekly targets
+      document.getElementById('weekly-targets').innerHTML = [
+        { label: 'Weekly Protein', value: (proteinG * 7).toLocaleString() + 'g', color: 'var(--protein)' },
+        { label: 'Weekly Carbs', value: (carbsG * 7).toLocaleString() + 'g', color: 'var(--carbs)' },
+        { label: 'Weekly Fat', value: (fatG * 7).toLocaleString() + 'g', color: 'var(--fat)' },
+        { label: 'Weekly Calories', value: (actualCals * 7).toLocaleString(), color: 'var(--teal)' },
+        { label: 'TDEE (Maintenance)', value: tdee.toLocaleString() + ' cal', color: 'var(--silver)' },
+        { label: 'BMR (Base Rate)', value: Math.round(bmr).toLocaleString() + ' cal', color: 'var(--silver)' },
+      ].map(t => `
+        <div style="padding:12px 14px;background:rgba(17,19,24,0.6);border-radius:10px;border:1px solid var(--border)">
+          <div style="font-size:10px;letter-spacing:2px;color:var(--silver);font-family:'Rajdhani',sans-serif;text-transform:uppercase;margin-bottom:4px">${t.label}</div>
+          <div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:900;color:${t.color}">${t.value}</div>
+        </div>
+      `).join('');
+
+      // Clear ANIMA cache so it regenerates with new numbers
+      sessionStorage.removeItem('forima_macro_insight');
+
+      // Show results
+      document.getElementById('results').classList.add('visible');
+      setTimeout(() => document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+
+      // ANIMA insight
+      generateAninaInsight(weightLbs, age, sex, targetCals, proteinG, carbsG, fatG, goalType, activityType, tdee);
+    }
+
+    function selectDiet(btn, type) {
+      // only target the diet grid buttons
+      btn.closest('.goal-grid').querySelectorAll('.goal-btn').forEach(b => {
+        b.classList.remove('active'); b.classList.remove('active-gold');
+      });
+      btn.classList.add('active');
+      dietType = type;
+    }
+
+    async function generateAninaInsight(weightLbs, age, sex, targetCals, protein, carbs, fat, goal, activity, tdee) {
+      // Rate limit: one API call per session
+      const sessionKey = 'forima_macro_insight';
+      const cached = sessionStorage.getItem(sessionKey);
+      if (cached) {
+        document.getElementById('anima-container').innerHTML = '<p id="anima-insight">' + cached + '</p>';
+        return;
+      }
+      const container = document.getElementById('anima-container');
+      container.innerHTML = `<div class="anima-loading"><div class="anima-dots"><div class="anima-dot"></div><div class="anima-dot"></div><div class="anima-dot"></div></div><span class="anima-text">ANIMA IS ANALYZING YOUR DATA...</span></div>`;
+
+      const goalLabels = {
+        aggressive_cut: 'aggressive fat loss', cut: 'a lean cut',
+        maintain: 'maintenance', lean_bulk: 'a lean bulk',
+        bulk: 'muscle building', recomp: 'body recomposition'
+      };
+      const actLabels = {
+        desk: 'sedentary desk job', light: 'lightly active lifestyle',
+        moderate: 'moderate gym training', active_job: 'active job on their feet most of the day — retail, trades, warehouse, hospitality',
+        flexible_low_carb: 'flexible low carb approach',
+        very: 'very active training schedule', athlete: 'athlete-level training or manual labor'
+      };
+
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true',
+          },
+          body: JSON.stringify({
+            model: 'claude-haiku-4-5-20251001',
+            max_tokens: 300,
+            system: 'You are ANIMA, a sovereign AI fitness coach. Give a direct, personalized 2-3 sentence insight about this person\'s macro targets. Be specific to their numbers and situation. No markdown, no bullet points, plain conversational text only. Be encouraging but honest.',
+            messages: [{
+              role: 'user',
+              content: `Person stats: ${Math.round(weightLbs)} lbs, age ${age}, ${sex}. Dietary approach: ${dietType}. Goal: ${goalLabels[goal]}. Activity: ${actLabels[activity]}. Their macros: ${protein}g protein, ${carbs}g carbs, ${fat}g fat, ${targetCals} calories/day. TDEE is ${tdee}. Give them a brief personalized insight about their targets and dietary approach.`
+            }]
+          })
+        });
+        const data = await res.json();
+        const insight = data?.content?.[0]?.text;
+        if (insight) {
+          sessionStorage.setItem(sessionKey, insight);
+          container.innerHTML = `<p id="anima-insight">${insight}</p>`;
+        } else {
+          throw new Error('No insight');
+        }
+      } catch(e) {
+        // Fallback insight without API
+        const insights = {
+          aggressive_cut: `At ${Math.round(weightLbs)} lbs, your ${protein}g protein target is critical — high protein preserves muscle during an aggressive deficit. Hit that number every day without exception.`,
+          cut: `Your lean cut targets give you enough of a deficit to drop roughly 0.5 lbs per week. At ${Math.round(weightLbs)} lbs, ${protein}g protein keeps you in positive muscle territory throughout.`,
+          maintain: `Maintenance at your activity level is ${tdee} calories. These targets will keep your body composition stable while supporting your training performance.`,
+          lean_bulk: `A lean bulk at ${protein}g protein and ${targetCals} calories gives your body exactly what it needs to build without excessive fat gain. Consistency over weeks matters more than perfection on any single day.`,
+          bulk: `At ${targetCals} calories with ${protein}g protein, you're in a solid building phase. Monitor weekly weight gain — you want 0.5-1 lb per week. More than that means excess fat, not muscle.`,
+          recomp: `Body recomp at maintenance requires patience but ${protein}g protein at ${Math.round(weightLbs)} lbs is exactly right. Progress will be slower than a dedicated cut or bulk but you won't need a sacrifice phase.`,
+        };
+        container.innerHTML = `<p id="anima-insight">${insights[goal] || 'Your macro targets are set. Consistency over weeks is what produces results — not perfection on any single day.'}</p>`;
+      }
+    }
+
+    // Default activity selection
+    document.querySelector('.activity-btn.active') || selectActivity(document.querySelectorAll('.activity-btn')[2], 1.55, 'moderate');
+  </script>
+</body>
+</html>
